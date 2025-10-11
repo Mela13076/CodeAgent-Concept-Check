@@ -1,26 +1,84 @@
+/* Tailwind core (v4) */
 @import "tailwindcss";
 
+/* ──────────────────────────────────────────────────────────
+   Theme tokens (light mode)
+   Keep only what you actually use in this app: background,
+   text, primary accent, muted bg, borders, focus ring, radius.
+   Using OKLCH keeps colors looking good in light/dark.
+────────────────────────────────────────────────────────── */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.15 0 0);
+  --primary: oklch(0.55 0.12 240); /* pleasant blue for CTAs */
+  --muted: oklch(0.97 0 0);
+  --border: oklch(0.92 0 0);
+  --ring: oklch(0.74 0 0);
+  --success: oklch(0.78 0.12 150);
+  --danger: oklch(0.64 0.19 22);
+  --radius: 0.75rem;
 }
 
+/* Map tokens into Tailwind design tokens (Tailwind v4 feature).
+   This lets you use classes like bg-background, text-foreground, etc. */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-primary: var(--primary);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --radius-md: var(--radius);
+
+  /* next/font sets --font-bricolage on the <body> via layout.tsx */
+  --font-bricolage: var(--font-bricolage);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* Optional dark mode tokens.
+   Enable by adding class="dark" to <html> in layout if/when you want it. */
+:root.dark {
+  --background: oklch(0.15 0 0);
+  --foreground: oklch(0.98 0 0);
+  --border: oklch(1 0 0 / 0.12);
+  --muted: oklch(0.25 0 0);
+}
+
+/* ──────────────────────────────────────────────────────────
+   Base styles: global defaults
+────────────────────────────────────────────────────────── */
+@layer base {
+  *, *::before, *::after { @apply border-border; }
+  html { @apply scroll-smooth; }
+  body {
+    /* next/font/google (Bricolage) exposes --font-bricolage from layout.tsx */
+    font-family: var(--font-bricolage, ui-sans-serif, system-ui);
+    @apply bg-background text-foreground antialiased;
   }
+  main { @apply max-w-5xl mx-auto px-6 py-8; }
+  h1 { @apply text-3xl font-bold; }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ──────────────────────────────────────────────────────────
+   Small project-level components used in your screenshots
+   (card, buttons, inputs, navbar)
+────────────────────────────────────────────────────────── */
+@layer components {
+  .card       { @apply rounded-lg border bg-white p-4 shadow-sm; }
+  .btn-primary{ @apply bg-primary text-white px-4 py-2 rounded-md; }
+  .btn-ghost  { @apply px-3 py-2 rounded-md hover:bg-muted; }
+  .input      { @apply w-full rounded-md border bg-white px-3 py-2
+                       focus:outline-none focus:ring-2 focus:ring-primary; }
+  /* .navbar     { @apply w-full bg-white/90 backdrop-blur border-b; } */
+  .navbar     {@apply w-full border-b text-white; background-color: #000F22;}
+  .pill       { @apply rounded-full text-xs px-2 py-1 bg-muted; } /* for tags like “Conceptual, MCQ” */
+  .answer-good{ @apply bg-[color:var(--success)] text-white; }
+  .answer-bad { @apply bg-[color:var(--danger)]  text-white; }
+}
+
+/* ──────────────────────────────────────────────────────────
+   Utilities you might reuse
+────────────────────────────────────────────────────────── */
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 }
